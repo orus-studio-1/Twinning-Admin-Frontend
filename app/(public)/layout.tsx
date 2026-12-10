@@ -121,11 +121,6 @@ export default function PublicLayout({
             </h4>
             <ul className="space-y-2.5 text-sm text-white/50">
               <li>
-                <Link href="/admin" className="hover:text-white transition-colors">
-                  Admin Dashboard
-                </Link>
-              </li>
-              <li>
                 <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                   Download Mobile App
                 </a>

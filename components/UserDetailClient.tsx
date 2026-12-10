@@ -257,7 +257,7 @@ export default function UserDetailClient({ user, hostDetails, calls, transaction
             
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider bg-white/5 border border-white/5 text-white/60">
-                {user.is_host ? "Female Host" : "Regular Client"}
+                {user.is_host ? "Host" : "Regular Client"}
               </span>
               {blocked && (
                 <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider bg-rose-950/40 border border-rose-500/20 text-rose-400">

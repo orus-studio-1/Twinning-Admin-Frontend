@@ -64,6 +64,29 @@ export async function verifyHostAction(hostId: string, verify: boolean, userId?:
   }
 }
 
+// ─── Host payout details changes (asked for in the app, reviewed in Manage Hosts) ───
+async function payoutChangeAction(changeId: string, step: "approve" | "reject", userId?: string, body: Record<string, unknown> = {}) {
+  try {
+    const json = await fetchBackendAdmin(`/admin/payout-changes/${changeId}/${step}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    revalidatePath("/admin/hosts");
+    if (userId) revalidatePath(`/admin/users/${userId}`);
+    return { success: true, data: json.data };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "Failed to update the payout change" };
+  }
+}
+
+export async function approvePayoutChangeAction(changeId: string, userId?: string) {
+  return payoutChangeAction(changeId, "approve", userId);
+}
+
+export async function rejectPayoutChangeAction(changeId: string, reason: string, userId?: string) {
+  return payoutChangeAction(changeId, "reject", userId, { reason });
+}
+
 // ─── Host withdrawals: admins pay outside the app, then record it here ───
 async function withdrawalAction(id: string, step: "processing" | "paid" | "reject", body: Record<string, unknown> = {}) {
   try {

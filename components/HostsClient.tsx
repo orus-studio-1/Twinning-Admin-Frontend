@@ -31,7 +31,7 @@ import {
   User
 } from "lucide-react";
 import Avatar from "./Avatar";
-import { verifyHostAction, toggleBlockUserAction } from "@/app/actions/admin";
+import { verifyHostAction, toggleBlockUserAction, approvePayoutChangeAction, rejectPayoutChangeAction } from "@/app/actions/admin";
 
 type HostReviewStatus = "pending" | "approved" | "rejected";
 
@@ -77,6 +77,12 @@ export interface HostClientData {
   rejection_reason?: string | null;
   reviewed_at?: string | null;
   earnings_balance?: string | number | null;
+  // A payout details change the host asked for, waiting for review
+  payout_change_id?: string | null;
+  new_bank_account_number?: string | null;
+  new_ifsc_code?: string | null;
+  new_upi_id?: string | null;
+  payout_change_requested_at?: string | null;
   applied_at?: string | null;
   age?: number | null;
 }
@@ -128,9 +134,54 @@ export default function HostsClient({ initialData }: HostsClientProps) {
     setShowAadhaar(false);
     setIsRejecting(startRejecting);
     setRejectionReason("");
+    setIsRejectingPayout(false);
+    setPayoutRejectReason("");
   };
 
   const closeReview = () => setReviewHostId(null);
+
+  // Payout details change review
+  const [isRejectingPayout, setIsRejectingPayout] = useState(false);
+  const [payoutRejectReason, setPayoutRejectReason] = useState("");
+
+  const handlePayoutChange = async (host: HostClientData, approve: boolean) => {
+    if (!host.payout_change_id) return;
+    setIsActionLoading((prev) => ({ ...prev, [host.host_id]: true }));
+    try {
+      const result = approve
+        ? await approvePayoutChangeAction(host.payout_change_id, host.id)
+        : await rejectPayoutChangeAction(host.payout_change_id, payoutRejectReason.trim(), host.id);
+      if (!result.success) {
+        alert(result.error || "Failed to update the payout change");
+        return;
+      }
+      setHosts((prev) =>
+        prev.map((h) =>
+          h.host_id === host.host_id
+            ? {
+                ...h,
+                ...(approve
+                  ? {
+                      bank_account_number: h.new_bank_account_number ?? h.bank_account_number,
+                      ifsc_code: h.new_ifsc_code ?? h.ifsc_code,
+                      upi_id: h.new_upi_id ?? h.upi_id,
+                    }
+                  : {}),
+                payout_change_id: null,
+                new_bank_account_number: null,
+                new_ifsc_code: null,
+                new_upi_id: null,
+                payout_change_requested_at: null,
+              }
+            : h
+        )
+      );
+      setIsRejectingPayout(false);
+      setPayoutRejectReason("");
+    } finally {
+      setIsActionLoading((prev) => ({ ...prev, [host.host_id]: false }));
+    }
+  };
 
   // Approve or reject a host application
   const handleVerifyHost = async (hostId: string, userId: string, verify: boolean, reason?: string) => {
@@ -197,7 +248,8 @@ export default function HostsClient({ initialData }: HostsClientProps) {
       host.id.includes(searchLower);
 
     const matchesVerification =
-      verificationFilter === "all" || getReviewStatus(host) === verificationFilter;
+      verificationFilter === "all" ||
+      (verificationFilter === "payout_change" ? !!host.payout_change_id : getReviewStatus(host) === verificationFilter);
 
     const matchesLocation =
       locationFilter === "all" || host.location === locationFilter;
@@ -271,7 +323,7 @@ export default function HostsClient({ initialData }: HostsClientProps) {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Twinning_Female_Hosts_Export_${new Date().toISOString().split("T")[0]}.csv`);
+    link.setAttribute("download", `Twining_Hosts_Export_${new Date().toISOString().split("T")[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -301,7 +353,7 @@ export default function HostsClient({ initialData }: HostsClientProps) {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white font-heading">
-            Manage Female Clients (Hosts)
+            Manage Hosts
           </h1>
           <p className="text-white/45 text-sm mt-1">
             Audit performer credentials, payouts, verify profiles, and configure payout commission parameters
@@ -323,9 +375,9 @@ export default function HostsClient({ initialData }: HostsClientProps) {
           <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-110 transition-transform duration-300 text-[#ff2a7f]">
             <Users className="w-20 h-20" />
           </div>
-          <p className="text-xs font-semibold text-white/45 uppercase tracking-wider">Total Female Hosts</p>
+          <p className="text-xs font-semibold text-white/45 uppercase tracking-wider">Total Hosts</p>
           <h3 className="text-2xl font-bold text-white mt-2 font-heading">{totalHostsCount}</h3>
-          <p className="text-white/30 text-[10px] mt-1">Registered female employee profiles</p>
+          <p className="text-white/30 text-[10px] mt-1">Registered host profiles</p>
         </div>
 
         <div className="glassmorphism p-5 rounded-3xl border border-white/5 relative overflow-hidden group">
@@ -385,6 +437,7 @@ export default function HostsClient({ initialData }: HostsClientProps) {
               <option value="pending" className="bg-[#0f0f10]">Pending Review</option>
               <option value="approved" className="bg-[#0f0f10]">Approved</option>
               <option value="rejected" className="bg-[#0f0f10]">Rejected</option>
+              <option value="payout_change" className="bg-[#0f0f10]">Payout Change Pending</option>
             </select>
 
             {/* Location */}
@@ -499,6 +552,11 @@ export default function HostsClient({ initialData }: HostsClientProps) {
                       </span>
                     )}
                     <StatusPill status={reviewStatus} />
+                    {host.payout_change_id && (
+                      <span className="text-[9px] font-extrabold border px-1.5 py-0.5 rounded-md uppercase tracking-wider text-sky-400 bg-sky-500/10 border-sky-500/20">
+                        Payout Change Pending
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/45">
@@ -608,7 +666,7 @@ export default function HostsClient({ initialData }: HostsClientProps) {
 
         {sortedHosts.length === 0 && (
           <div className="glassmorphism p-16 rounded-3xl border border-white/5 text-center text-white/30 italic">
-            No female hosts match your filtering criteria
+            No hosts match your filtering criteria
           </div>
         )}
       </div>
@@ -787,10 +845,78 @@ export default function HostsClient({ initialData }: HostsClientProps) {
                 />
                 <DetailRow
                   label="Earnings to withdraw"
-                  value={`${parseFloat(String(reviewHost.earnings_balance || 0)).toLocaleString("en-IN")} credits`}
+                  value={`${parseFloat(String(reviewHost.earnings_balance || 0)).toLocaleString("en-IN")} coins`}
                 />
               </div>
             </section>
+
+            {/* Payout details change asked for by the host */}
+            {reviewHost.payout_change_id && (
+              <section className="space-y-3 p-4 rounded-2xl bg-sky-500/5 border border-sky-500/20">
+                <h3 className="text-xs font-semibold text-sky-300 uppercase tracking-wider">
+                  Requested payout change · {formatDate(reviewHost.payout_change_requested_at || reviewHost.created_at)}
+                </h3>
+                <div className="grid grid-cols-1 gap-2 text-sm">
+                  {reviewHost.new_bank_account_number && (
+                    <ChangeRow
+                      label="Bank account"
+                      from={`${reviewHost.bank_account_number || "None"} · ${reviewHost.ifsc_code || "-"}`}
+                      to={`${reviewHost.new_bank_account_number} · ${reviewHost.new_ifsc_code}`}
+                    />
+                  )}
+                  {reviewHost.new_upi_id && (
+                    <ChangeRow label="UPI ID" from={reviewHost.upi_id || "None"} to={reviewHost.new_upi_id} />
+                  )}
+                </div>
+                <p className="text-[11px] text-white/45">
+                  Until approved, withdrawals are paid to the current details. Check the new account belongs to {reviewHost.full_name}.
+                </p>
+                {isRejectingPayout ? (
+                  <div className="space-y-2">
+                    <textarea
+                      value={payoutRejectReason}
+                      onChange={(e) => setPayoutRejectReason(e.target.value)}
+                      maxLength={500}
+                      rows={2}
+                      placeholder="Reason shown to the host, e.g. the account holder name does not match"
+                      className="w-full px-4 py-3 rounded-xl bg-white/3 border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#ff2a7f]/45"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => setIsRejectingPayout(false)}
+                        className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold border border-white/5"
+                      >
+                        Back
+                      </button>
+                      <button
+                        onClick={() => handlePayoutChange(reviewHost, false)}
+                        disabled={!payoutRejectReason.trim() || isActionLoading[reviewHost.host_id]}
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-30"
+                      >
+                        <X className="w-3.5 h-3.5" /> Reject Change
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-end gap-2">
+                    <button
+                      onClick={() => setIsRejectingPayout(true)}
+                      disabled={isActionLoading[reviewHost.host_id]}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-950/30 hover:bg-rose-950/50 border border-rose-500/20 text-rose-400 text-xs font-bold disabled:opacity-30"
+                    >
+                      <X className="w-3.5 h-3.5" /> Reject Change
+                    </button>
+                    <button
+                      onClick={() => handlePayoutChange(reviewHost, true)}
+                      disabled={isActionLoading[reviewHost.host_id]}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black text-xs font-bold disabled:opacity-30"
+                    >
+                      <Check className="w-3.5 h-3.5" /> Approve Change
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* Decision */}
             {isRejecting ? (
@@ -866,6 +992,16 @@ export default function HostsClient({ initialData }: HostsClientProps) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ChangeRow({ label, from, to }: { label: string; from: string; to: string }) {
+  return (
+    <div className="p-3 rounded-xl bg-white/3 border border-white/5">
+      <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wider">{label}</p>
+      <p className="text-xs text-white/45 mt-1 line-through break-all">{from}</p>
+      <p className="text-sm text-white font-medium break-all">{to}</p>
     </div>
   );
 }
