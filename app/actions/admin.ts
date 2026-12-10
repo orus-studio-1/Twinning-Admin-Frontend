@@ -64,6 +64,36 @@ export async function verifyHostAction(hostId: string, verify: boolean, userId?:
   }
 }
 
+// ─── Host withdrawals: admins pay outside the app, then record it here ───
+async function withdrawalAction(id: string, step: "processing" | "paid" | "reject", body: Record<string, unknown> = {}) {
+  try {
+    const json = await fetchBackendAdmin(`/admin/withdrawals/${id}/${step}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    revalidatePath("/admin");
+    revalidatePath("/admin/withdrawals");
+    return { success: true, data: json.data };
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : "Failed to update the withdrawal" };
+  }
+}
+
+// Lock a request while an admin pays it, so nobody else pays it too
+export async function startWithdrawalPayoutAction(id: string) {
+  return withdrawalAction(id, "processing");
+}
+
+// Record a payment made outside the app, with its UTR / transaction reference
+export async function markWithdrawalPaidAction(id: string, reference: string, note?: string) {
+  return withdrawalAction(id, "paid", { reference, note });
+}
+
+// Reject a request; the host sees the reason and gets the coins back
+export async function rejectWithdrawalAction(id: string, reason: string) {
+  return withdrawalAction(id, "reject", { reason });
+}
+
 // Restore a soft-deleted user account
 export async function restoreUserAction(userId: string) {
   try {

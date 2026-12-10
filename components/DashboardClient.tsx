@@ -17,8 +17,10 @@ import {
   TrendingUp,
   ArrowUpRight,
   Activity,
-  CreditCard
+  CreditCard,
+  ArrowRight,
 } from "lucide-react";
+import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import { toggleBlockUserAction, verifyHostAction } from "@/app/actions/admin";
 
@@ -34,6 +36,9 @@ interface DashboardClientProps {
       liveCalls: number;
       totalRechargedEver: number;
       totalRechargedToday: number;
+      // Older backends don't send these
+      pendingWithdrawals?: number;
+      pendingWithdrawalsRupees?: number;
     };
     lists: {
       recentRegistrations: any[];
@@ -261,6 +266,25 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           </div>
         </div>
       </div>
+
+      {/* Withdrawals waiting to be paid */}
+      {(metrics.pendingWithdrawals ?? 0) > 0 && (
+        <Link
+          href="/admin/withdrawals"
+          className="glassmorphism p-5 rounded-2xl border border-amber-500/25 bg-amber-500/[0.03] flex items-center justify-between gap-4 hover:border-amber-500/40 transition-all duration-300"
+        >
+          <div className="space-y-1">
+            <span className="block text-xs font-semibold text-amber-400/80 uppercase tracking-wider">Withdrawals to pay</span>
+            <span className="block text-2xl font-heading font-black text-white">
+              {metrics.pendingWithdrawals} {metrics.pendingWithdrawals === 1 ? "request" : "requests"} · ₹
+              {(metrics.pendingWithdrawalsRupees ?? 0).toLocaleString("en-IN")}
+            </span>
+          </div>
+          <span className="flex items-center gap-1 text-xs font-bold text-amber-400">
+            Manage Withdrawals <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+      )}
 
       {/* Pending Host Verifications Section */}
       {lists.pendingHosts.length > 0 && (

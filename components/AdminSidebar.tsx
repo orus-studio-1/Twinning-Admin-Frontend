@@ -16,7 +16,8 @@ import {
   Video,
   UserCheck,
   UserX,
-  Coins
+  Coins,
+  Banknote
 } from "lucide-react";
 import { logoutAdmin } from "@/app/actions/auth";
 
@@ -36,6 +37,7 @@ export default function AdminSidebar() {
     { name: "Internal Wallets", href: "/admin/wallets", icon: Coins },
     { name: "Manage Clients", href: "/admin/users", icon: Users },
     { name: "Manage Hosts", href: "/admin/hosts", icon: UserCheck },
+    { name: "Manage Withdrawals", href: "/admin/withdrawals", icon: Banknote },
     { name: "Audio Calls", href: "/admin/calls", icon: PhoneCall },
     { name: "Video Calls", href: "/admin/video-calls", icon: Video },
     { name: "Deleted Accounts", href: "/admin/deleted-account", icon: UserX },
