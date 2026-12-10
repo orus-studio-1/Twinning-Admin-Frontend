@@ -19,14 +19,14 @@ export default function PublicLayout({
             <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/10 shadow-[0_0_15px_rgba(250,72,171,0.15)] group-hover:border-[#fa48ab]/40 transition-all duration-300">
               <Image 
                 src="/twining-logo.jpeg" 
-                alt="Twinning Logo" 
+                alt="Twining Logo" 
                 width={40} 
                 height={40} 
                 className="w-full h-full object-cover"
               />
             </div>
             <span className="font-heading font-bold text-2xl tracking-tight bg-gradient-to-r from-white via-white to-white/70 bg-clip-text text-transparent group-hover:to-white transition-all duration-300">
-              Twinning
+              Twining
             </span>
           </Link>
 
@@ -76,16 +76,16 @@ export default function PublicLayout({
               <div className="w-9 h-9 rounded-lg overflow-hidden border border-white/10">
                 <Image 
                   src="/twining-logo.jpeg" 
-                  alt="Twinning Logo" 
+                  alt="Twining Logo" 
                   width={36} 
                   height={36} 
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="font-heading font-bold text-xl tracking-tight">Twinning</span>
+              <span className="font-heading font-bold text-xl tracking-tight">Twining</span>
             </div>
             <p className="text-sm text-white/40 max-w-sm leading-relaxed">
-              A premium, secure global video and voice calling experience designed to build authentic connections and empower creators worldwide.
+              One-to-one voice and video calls for adults in India, with a fair way for hosts to earn.
             </p>
           </div>
           <div>
@@ -129,10 +129,10 @@ export default function PublicLayout({
           </div>
         </div>
         <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/45">
-          <p>© {new Date().getFullYear()} Twinning. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Amoura Labs LLP. Twining. All rights reserved.</p>
           <div className="flex items-center gap-1">
             <Shield className="w-3.5 h-3.5 text-[#fa48ab]" />
-            <span>End-to-end encrypted voice & video calling.</span>
+            <span>Encrypted voice & video calls, never recorded.</span>
           </div>
         </div>
       </footer>

@@ -13,8 +13,8 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Twinning - Connect Globally, Talk Authentically",
-  description: "Twinning is a real-time voice and video calling app that connects you with people around the world. Make friends, practice languages, and have genuine conversations.",
+  title: "Twining - Meet New People, Talk Authentically",
+  description: "Twining is a voice and video calling app for adults in India. Meet new people, have genuine one-to-one conversations, and earn as a host.",
 };
 
 export default function RootLayout({
