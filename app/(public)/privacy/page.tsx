@@ -173,19 +173,13 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-heading font-bold text-xl text-white">10. Contact and grievances</h2>
-          <p>
-            For privacy questions, data requests or complaints, contact our Grievance Officer. We acknowledge
-            complaints within 24 hours and aim to resolve them within 15 days.
-          </p>
+          <h2 className="font-heading font-bold text-xl text-white">10. Contact us</h2>
+          <p>For privacy questions, data requests or complaints, email us.</p>
           <div className="p-4 rounded-2xl bg-white/5 border border-white/5 text-white/90 space-y-1">
-            <p className="font-semibold">Grievance Officer, Amoura Labs LLP</p>
+            <p className="font-semibold">Amoura Labs Support</p>
             <p className="text-xs text-white/50">
               Email:{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#fa48ab] hover:underline">{SUPPORT_EMAIL}</a>
-            </p>
-            <p className="text-xs text-white/50">
-              Address: Syno.41-13, Khanamet Serlingampally Kondapur, Rangareddy, Telangana 500084, India
             </p>
           </div>
         </section>
