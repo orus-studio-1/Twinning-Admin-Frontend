@@ -1,9 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { ADMIN_SESSION_COOKIE, isValidAdminSession } from "@/lib/adminSession";
 
-// Helper to make secure fetch requests to the backend
+// Helper to make secure fetch requests to the backend.
+// Server Actions can be called directly, not only from admin pages, so each
+// call checks the signed session itself instead of relying on Proxy.
 async function fetchBackendAdmin(path: string, options: RequestInit = {}) {
+  const cookieStore = await cookies();
+  if (!(await isValidAdminSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value))) {
+    throw new Error("Your admin session has expired. Please sign in again.");
+  }
+
   const backendUrl = process.env.BACKEND_API_URL || "http://localhost:9000";
   const apiKey = process.env.ADMIN_API_KEY || "";
 
